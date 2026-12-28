@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}دفعاتي | متابعة الدفعات{% endblock %}
+{% block content %}
+<section class="hero"><div><p class="eyebrow">مساحتك للعمل براحة</p><h1>كل دفعاتك، بمكان واحد.</h1><p>تابعي مواعيد دفعات مشاريعك، وتواصلي مع عملائك بكل سهولة.</p></div><a class="button primary" href="/projects/new">+ إضافة مشروع ودفعة</a></section>
+{% if notice %}<div class="notice" role="status">{{ notice }}</div>{% endif %}
+<section class="section-head"><div><h2>دفعات المشاريع</h2><p>راجعي حالة كل دفعة وخطوتك القادمة.</p></div><span class="count">{{ payments|length }} دفعة</span></section>
+{% if not payments and not projects_without_payments %}
+<section class="empty"><div class="empty-icon">✦</div><h2>بداية مرتّبة لمشاريعك</h2><p>أضيفي مشروعك الأول والدفعة المتفق عليها، وخلي متابعة المواعيد علينا.</p><a class="button primary" href="/projects/new">إضافة أول مشروع</a></section>
+{% else %}
+<div class="cards">
+{% for p in payments %}
+<article class="card">
+  <div class="card-top"><div><div class="client-line"><span class="avatar">{{ p.client[0] }}</span><div><h3>{{ p.project }}</h3><p>{{ p.client }}</p></div></div></div><span class="badge {{ p.status }}">{{ {'pending':'قيد الانتظار','due':'مستحقة اليوم','overdue':'متأخرة','paid':'مدفوعة'}[p.status] }}</span></div>
+  <div class="details"><div><span>مبلغ الدفعة</span><strong>{{ p.amount }} <small>شيكل</small></strong></div><div><span>موعد الدفعة</span><strong dir="ltr">{{ p.due_date }}</strong></div><div><span>سعر المشروع</span><strong>{{ p.price }} <small>شيكل</small></strong></div></div>
+  {% if p.paid %}<p class="hint success">✓ تم تسجيل الدفعة مدفوعة{% if p.actual_date %} بتاريخ <b dir="ltr">{{ p.actual_date }}</b>{% endif %}.</p>
+  {% elif p.wait %}<p class="hint warning">تابعتِ هذه الدفعة مؤخرًا. تقدري تسجّلي متابعة جديدة بعد <b dir="ltr">{{ p.wait.strftime('%Y-%m-%d %H:%M') }}</b>.</p>
+  {% elif p.status in ['due','overdue'] %}<p class="hint attention">حان وقت متابعة هذه الدفعة مع العميل.</p>
+  {% else %}<p class="hint">موعد هذه الدفعة لم يحن بعد.</p>{% endif %}
+  <div class="actions"><a class="button whatsapp" href="{{ p.link }}" target="_blank" rel="noopener noreferrer">فتح واتساب</a>
+  {% if not p.paid %}<form method="post" action="/payments/{{ p.id }}/follow-up"><button class="button secondary" {% if p.wait %}disabled{% endif %}>تسجيل متابعة</button></form>{% endif %}
+  <a class="text-link" href="/projects/{{ p.project_id }}/edit">تعديل المشروع</a><a class="text-link" href="/projects/{{ p.project_id }}/payments/new">إضافة دفعة</a></div>
+  <details class="more" {% if attempted_payment == p.id|string %}open{% endif %}><summary>إدارة الدفعة</summary><div class="manage">
+  {% if p.paid %}<form method="post" action="/payments/{{ p.id }}/undo" onsubmit="return confirm('هل أنتِ متأكدة إنك بدك ترجّعي الدفعة إلى غير مدفوعة؟ سيتم مسح تاريخ الدفع الفعلي المسجّل.')"><input type="hidden" name="confirmed" value="1"><button class="button secondary">التراجع عن الدفع</button></form>
+  {% else %}<a class="button secondary" href="/payments/{{ p.id }}/edit">تعديل الدفعة</a><form method="post" action="/payments/{{ p.id }}/paid" class="paid-form"><label>تاريخ الدفع الفعلي <span>(اختياري)</span><input type="date" name="actual_date" value="{% if attempted_payment == p.id|string %}{{ attempted_actual }}{% endif %}"></label><button class="button secondary">تسجيلها مدفوعة</button></form><form method="post" action="/payments/{{ p.id }}/delete" onsubmit="return confirm('هل أنتِ متأكدة إنك بدك تحذفي هذه الدفعة؟ سيتم حذف بياناتها ومتابعاتها.')"><input type="hidden" name="confirmed" value="1"><button class="danger-link">حذف الدفعة</button></form>{% endif %}
+  </div></details>
+</article>
+{% endfor %}
+</div>{% endif %}
+{% if projects_without_payments %}
+<section class="section-head"><div><h2>مشاريع بلا دفعات مسجّلة</h2><p>يمكنك إضافة دفعة جديدة لأي مشروع.</p></div></section>
+<div class="cards">{% for project in projects_without_payments %}
+<article class="card"><div class="client-line"><span class="avatar">{{ project.client[0] }}</span><div><h3>{{ project.project }}</h3><p>{{ project.client }}</p></div></div>
+<p class="hint">لا توجد دفعات مسجّلة لهذا المشروع.</p><div class="actions"><a class="button secondary" href="/projects/{{ project.id }}/payments/new">إضافة دفعة</a><a class="text-link" href="/projects/{{ project.id }}/edit">تعديل المشروع</a></div></article>
+{% endfor %}</div>{% endif %}
+{% endblock %}

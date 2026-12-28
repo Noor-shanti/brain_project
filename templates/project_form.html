@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ 'تعديل المشروع' if editing else 'إضافة مشروع' }} | دفعاتي{% endblock %}
+{% block content %}
+<a href="/" class="back">الرئيسية / {{ 'تعديل المشروع' if editing else 'إضافة مشروع' }}</a>
+<div class="form-heading"><p class="eyebrow">تفاصيل المشروع</p><h1>{{ 'تعديل المشروع' if editing else 'لنبدأ بمشروعك' }}</h1><p>{{ 'عدّلي التفاصيل واحفظي التغييرات.' if editing else 'أدخلي بيانات المشروع والدفعة الأولى المتفق عليها.' }}</p></div>
+{% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="form-card" {% if editing %}data-confirm-change="price" data-original="{{ values.original_price|default(values.price) }}" data-confirm-message="هل أنتِ متأكدة إنك بدك تعدّلي سعر المشروع؟"{% endif %}>
+<input type="hidden" name="confirmed" value="0">
+<h2>بيانات المشروع</h2><p class="form-subtitle">المعلومات الأساسية للعميل والمشروع.</p>
+<div class="form-grid">
+<label>اسم العميل<input name="client" required maxlength="100" value="{{ values.client|default('') }}" placeholder="مثال: أحمد"></label>
+<label>اسم المشروع<input name="project" required maxlength="100" value="{{ values.project|default('') }}" placeholder="مثال: تصميم موقع"></label>
+<label>رقم واتساب <span>مع رمز الدولة</span><input name="phone" type="tel" dir="ltr" required value="{{ values.phone|default('') }}" placeholder="+970 599 123 456"></label>
+<label>سعر المشروع <span>بالشيكل</span><input name="price" type="text" inputmode="numeric" required value="{{ values.price|default('') }}" placeholder="1000"></label>
+</div>
+{% if not editing %}<div class="divider"></div><h2>الدفعة الأولى</h2><p class="form-subtitle">يمكنك إضافة دفعات أخرى لاحقًا.</p><div class="form-grid">
+<label>مبلغ الدفعة <span>بالشيكل</span><input name="amount" type="text" inputmode="numeric" required value="{{ values.amount|default('') }}" placeholder="300"></label>
+<label>موعد الدفعة<input name="due_date" type="date" required value="{{ values.due_date|default('') }}"></label>
+</div><label class="check"><input type="checkbox" name="paid" value="1" data-paid-toggle {% if values.paid|default('')|string == '1' %}checked{% endif %}> الدفعة مدفوعة بالفعل</label><div data-paid-date><label>تاريخ الدفع الفعلي <span>(اختياري)</span><input name="actual_date" type="date" value="{{ values.actual_date|default('', true) }}"></label></div>{% endif %}
+<div class="form-actions"><button class="button primary">{{ 'حفظ التعديلات' if editing else 'حفظ المشروع والدفعة' }}</button><a class="button secondary" href="/">إلغاء</a></div>
+</form>
+{% endblock %}

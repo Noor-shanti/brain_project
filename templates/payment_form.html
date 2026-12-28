@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ 'تعديل الدفعة' if editing else 'إضافة دفعة' }} | دفعاتي{% endblock %}
+{% block content %}
+<a href="/" class="back">الرئيسية / الدفعة</a><div class="form-heading"><p class="eyebrow">{{ project.project }}</p><h1>{{ 'تعديل الدفعة' if editing else 'إضافة دفعة جديدة' }}</h1><p>العميل: {{ project.client }}</p></div>
+{% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="form-card" {% if editing %}data-confirm-change="amount" data-original="{{ values.original_amount|default(values.amount) }}" data-confirm-message="هل أنتِ متأكدة إنك بدك تعدّلي مبلغ الدفعة؟"{% endif %}>
+<input type="hidden" name="confirmed" value="0"><h2>تفاصيل الدفعة</h2><p class="form-subtitle">سعر المشروع {{ project.price }} شيكل.</p>
+<div class="form-grid"><label>مبلغ الدفعة <span>بالشيكل</span><input name="amount" type="text" inputmode="numeric" required value="{{ values.amount|default('') }}"></label><label>موعد الدفعة<input name="due_date" type="date" required value="{{ values.due_date|default('') }}"></label></div>
+{% if not editing %}<label class="check"><input type="checkbox" name="paid" value="1" data-paid-toggle {% if values.paid|default('')|string == '1' %}checked{% endif %}> الدفعة مدفوعة بالفعل</label><div data-paid-date><label>تاريخ الدفع الفعلي <span>(اختياري)</span><input name="actual_date" type="date" value="{{ values.actual_date|default('', true) }}"></label></div>{% endif %}
+<div class="form-actions"><button class="button primary">حفظ الدفعة</button><a class="button secondary" href="/">إلغاء</a></div></form>
+{% endblock %}
